@@ -1,0 +1,92 @@
+use("gastro_app");
+
+db.platos.drop();
+
+db.createCollection("platos", {
+  validator: {
+    $jsonSchema: {
+      bsonType: "object",
+      required: ["_id","nombre_plato", "precio", "id_categoria"],
+      additionalProperties: false,
+      properties: {
+        _id: {
+          bsonType: "objectId",
+          description: "En formato ObjectId y es obligatorio"
+        },
+        nombre_plato: {
+          bsonType: "string",
+          description: "En formato string y es obligatorio"
+        },
+        precio: {
+          bsonType: "double",
+          minimum: 0,
+          description: "En formato double tiene que ser mayor a o igual a 0 y es obligatorio"
+        },
+        id_categoria: {
+          bsonType: "int",
+          description: "En formato int y debe de ser un entero que haga referencia a id_categoria"
+        },
+        es_alcoholica: {
+          bsonType: "bool",
+          description: "En formato booleano para bebidas para saber si son alcohólicas"
+        },
+        tamano_ml: {
+          bsonType: "int",
+          minimum: 0,
+          description: "En formato int y debe de ser un entero que indique el tamaño en mililitros para las diferentes bebidas"
+        },
+        alergenos: {
+          bsonType: "array",
+          items: { bsonType: "string" },
+          description: "En formato array de strings para listar alérgenos en los diferentes platos fuertes"
+        },
+        es_vegano: {
+          bsonType: "bool",
+          description: "En formato booleano para indentificar si un plato es vegano"
+        }
+      }
+    }
+  },
+  validationLevel: "strict",
+  validationAction: "error"
+});
+
+// Bebido numero 1
+db.platos.insertOne({
+  nombre_plato: "Cerveza Artesanal Corona",
+  precio: Double(2.84),
+  id_categoria: NumberInt(3),
+  es_alcoholica: true,
+  tamano_ml: NumberInt(150)
+});
+
+// Plato numero 1
+db.platos.insertOne({
+  nombre_plato: "Pizza 4 quesos",
+  precio: Double(14.67),
+  id_categoria: NumberInt(2),
+  alergenos: ["gluten", "lactosa"]
+});
+
+// Bebida numero 2
+db.platos.insertOne({
+  nombre_plato: "Vive 100",
+  precio: Double(1.00),
+  id_categoria: NumberInt(3),
+  es_alcoholica: false,
+  tamano_ml: NumberInt(350)
+});
+
+// Actualizacion de precio para la bebida numero 1
+db.platos.updateOne(
+  { nombre_plato: "Cerveza Artesanal Corona" },
+  { $inc: { precio: 0.50 } }
+);
+
+// Consulta con la funcion de find para encontrar bebidas alcnoholicas con precio menor a 5.00
+db.platos.find(
+  {
+    es_alcoholica: true,
+    precio: { $lt: 5.00 }
+  }
+);
